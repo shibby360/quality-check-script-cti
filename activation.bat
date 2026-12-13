@@ -14,5 +14,5 @@ cd /d "%~dp0"
 echo Running with administrator privileges.
 powershell.exe -executionpolicy bypass -file ./LaptopTest.ps1
 
-echo "PDF is saved in the Desktop. Review the PDF and make necessary changes, then send it to printer."
+echo Review the PDF and make any necessary changes, then send it to printer.
 pause

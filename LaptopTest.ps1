@@ -478,6 +478,7 @@ trailer
     $datafdf | Out-File -FilePath $fdfPath -Encoding utf8
     & $pdftkExe "$templatePdf" fill_form "$fdfPath" output "$outputPdf" need_appearances
     Remove-Item -Path $fdfPath -ErrorAction SilentlyContinue
+		winget uninstall --id PDFLabs.PDFtk.Server
 
     Write-Host "`n==========================================================================" -ForegroundColor Green
     Write-Host " SUCCESS! Quality Control PDF filled and saved to Desktop." -ForegroundColor Green

@@ -15,41 +15,8 @@ if (-not $isAdmin) {
 # Dynamically detect USB / Script Directory
 $usbPath = $PSScriptRoot
 if (-not $usbPath) { $usbPath = (Get-Location).Path }
-$templatePdf = Join-Path $usbPath "QC_Template.pdf"
-
-# Helper to find pdftk.exe
-function Find-PdftkExe {
-    $cmd = Get-Command pdftk -ErrorAction SilentlyContinue
-    if ($cmd -and (Test-Path $cmd.Source)) {
-        return $cmd.Source
-    }
-
-    $candidates = @(
-        (Join-Path $usbPath "pdftk\pdftk.exe"),
-        (Join-Path $usbPath "pdftk.exe"),
-        "${env:ProgramFiles(x86)}\PDFtk Server\bin\pdftk.exe",
-        "${env:ProgramFiles}\PDFtk Server\bin\pdftk.exe"
-    )
-
-    return ($candidates | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1)
-}
-
-# Ensure PDFtk is installed and available in current session PATH
-$pdftkExe = Find-PdftkExe
-if (-not $pdftkExe) {
-    Write-Host "PDFtk not found. Installing via winget (--source winget)..." -ForegroundColor Yellow
-    winget install --id PDFLabs.PDFtk.Server --source winget --accept-source-agreements --accept-package-agreements --silent
-    $pdftkExe = Find-PdftkExe
-}
-
-if ($pdftkExe) {
-    $pdftkDir = Split-Path $pdftkExe -Parent
-    if ($env:Path -notlike "*$pdftkDir*") {
-        $env:Path = "$pdftkDir;$env:Path"
-    }
-} else {
-    Write-Warning "pdftk.exe was not found after install attempt. PDF stamping will fail unless PDFtk Server is installed or placed on the USB drive."
-}
+$templatePdf = Join-Path $usbPath "tools/QC_Template.pdf"
+$pdftkExe = Join-Path $usbPath "tools/pdftk.exe"
 
 # Process DPI Awareness for native resolution detection
 $dpiCode = @"
@@ -280,7 +247,7 @@ $speakerPass = Prompt-UserCheck -testName "Speakers Test (Did audio sound clear?
 
 # --- MICROPHONE TEST ---
 Write-Host "`nOpening Microphone Test in Browser..." -ForegroundColor Yellow
-$micHtml = Join-Path $usbPath "mic-test-offline.html"
+$micHtml = Join-Path $usbPath "tools/mic-test-offline.html"
 if (Test-Path $micHtml) {
     Start-Process "msedge.exe" -ArgumentList "--app=`"$micHtml`"" -ErrorAction SilentlyContinue
 } else {
@@ -299,7 +266,7 @@ $cameraPass = Prompt-UserCheck -testName "Camera Test (Did photo and video captu
 
 # --- KEYBOARD TEST ---
 Write-Host "`nOpening Keyboard Test in Browser..." -ForegroundColor Yellow
-$kbdHtml = Join-Path $usbPath "keyboard-tester.html"
+$kbdHtml = Join-Path $usbPath "tools/keyboard-tester.html"
 if (Test-Path $kbdHtml) {
     Start-Process "msedge.exe" -ArgumentList "--app=`"$kbdHtml`"" -ErrorAction SilentlyContinue
 } else {
@@ -478,7 +445,6 @@ trailer
     $datafdf | Out-File -FilePath $fdfPath -Encoding utf8
     & $pdftkExe "$templatePdf" fill_form "$fdfPath" output "$outputPdf" need_appearances
     Remove-Item -Path $fdfPath -ErrorAction SilentlyContinue
-		winget uninstall --id PDFLabs.PDFtk.Server
 
     Write-Host "`n==========================================================================" -ForegroundColor Green
     Write-Host " SUCCESS! Quality Control PDF filled and saved to Desktop." -ForegroundColor Green

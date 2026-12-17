@@ -10,7 +10,8 @@ $files = @(
     "tools/libiconv2.dll",
     "tools/mic-test-offline.html",
     "tools/pdftk.exe",
-    "tools/QC_Template.pdf"
+    "tools/QC_Template.pdf",
+    "tools/xxhsum.exe"
     "activation.bat"
     "LaptopTest.ps1"
 )

@@ -121,6 +121,32 @@ $win11ProStatus = if ($os.Caption -like "*Pro*") { "PASS" } else { "FAIL" }
 $wifiAdapter = Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.MediaType -like "*802.11*" -or $_.Name -like "*Wi-Fi*" }
 $wifiPass    = if ($wifiAdapter -and (Test-Connection -ComputerName "8.8.8.8" -Count 1 -Quiet -ErrorAction SilentlyContinue)) { "PASS" } else { "FAIL" }
 
+# Bluetooth Radio Working
+Add-Type -AssemblyName System.Runtime.WindowsRuntime
+$asTaskGeneric = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
+    $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and
+    $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]
+Function Await($WinRtTask, $ResultType) {
+    $asTask = $asTaskGeneric.MakeGenericMethod($ResultType)
+    $netTask = $asTask.Invoke($null, @($WinRtTask))
+    $netTask.Wait(-1) | Out-Null
+    $netTask.Result
+}
+[Windows.Devices.Radios.Radio,Windows.System.Devices,ContentType=WindowsRuntime] | Out-Null
+[Windows.Devices.Radios.RadioAccessStatus,Windows.System.Devices,ContentType=WindowsRuntime] | Out-Null
+Await ([Windows.Devices.Radios.Radio]::RequestAccessAsync()) ([Windows.Devices.Radios.RadioAccessStatus]) | Out-Null
+$radios = Await ([Windows.Devices.Radios.Radio]::GetRadiosAsync()) ([System.Collections.Generic.IReadOnlyList[Windows.Devices.Radios.Radio]])
+$bt = $radios | Where-Object { $_.Kind -eq 'Bluetooth' } | Select-Object Name, State
+if ( $bt -ne $null ) {
+	if ( $bt.State -eq 'On' ) {
+		$bluetoothPass = "PASS"
+	} else {
+		$bluetoothPass = "FAIL"
+	}
+} else {
+	$bluetoothPass = "NOT_TESTED"
+}
+
 # ---------------------------------------------------------
 # 2. BATTERY HEALTH EVALUATION
 # ---------------------------------------------------------
@@ -286,7 +312,6 @@ $chargingPass    = Prompt-UserCheck -testName "Charging Port"
 $usbAPass        = Prompt-UserCheck -testName "USB-A Ports"
 $usbCPass        = Prompt-UserCheck -testName "USB-C Ports"
 $hdmiPass        = Prompt-UserCheck -testName "HDMI / External Video"
-$bluetoothPass   = Prompt-UserCheck -testName "Bluetooth Connection"
 
 # ---------------------------------------------------------
 # 4. EXACT STAMPING ON PDF CANVAS USING VERIFIED COORDINATES

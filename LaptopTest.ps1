@@ -147,6 +147,18 @@ if ( $bt -ne $null ) {
 	$bluetoothPass = "NOT_TESTED"
 }
 
+# Fingerprint scanner driver working
+$fingerscanner = Get-PnpDevice -Class Biometric -PresentOnly -ErrorAction SilentlyContinue | Where-Object FriendlyName -like '*finger*'
+if ( $fingerscanner -ne $null ) {
+	if ( (Get-Service WbioSrvc).Status -eq 'Running' ) {
+		$fingerprintPass = "PASS"
+	} else {
+		$fingerprintPass = "FAIL"
+	}
+} else {
+	$fingerprintPass = "NOT_TESTED"
+}
+
 # ---------------------------------------------------------
 # 2. BATTERY HEALTH EVALUATION
 # ---------------------------------------------------------
@@ -307,7 +319,6 @@ Write-Host "--------------------------------------------------------- " -Foregro
 
 $trackpadPass    = Prompt-UserCheck -testName "Trackpad (Clicking and gesture movement)"
 $touchscreenPass = if ($hasTouchscreen) { Prompt-UserCheck -testName "Touchscreen (Touch response)" } else { "NOT_TESTED" }
-$fingerprintPass = Prompt-UserCheck -testName "Fingerprint Reader"
 $chargingPass    = Prompt-UserCheck -testName "Charging Port"
 $usbAPass        = Prompt-UserCheck -testName "USB-A Ports"
 $usbCPass        = Prompt-UserCheck -testName "USB-C Ports"

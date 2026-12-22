@@ -1,0 +1,19 @@
+<!doctype html>
+<head>
+<style>
+* {
+font-family: sans-serif;
+}
+</style>
+</head>
+<body>
+<h1 style="user-select: none;">touch this window</h1>
+<script>
+document.addEventListener('click', ev => {
+	let el = document.createElement("span")
+	el.style = `position: absolute; left: ${ev.clientX}px; top: ${ev.clientY}px; user-select: none; transform: translate(-50%, -50%);`
+	el.innerText = "X"
+	document.body.appendChild(el)
+})
+</script>
+</body>

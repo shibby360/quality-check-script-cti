@@ -311,6 +311,20 @@ if (Test-Path $kbdHtml) {
     Write-Warning "keyboard-tester.html not found at $kbdHtml"
 }
 $keyboardPass = Prompt-UserCheck -testName "Keyboard Test (Did all keys respond?)"
+# --- touchscreen test ---
+if($hasTouchScreen) {
+    Write-Host "`nOpening Keyboard Test in Browser..." -ForegroundColor Yellow
+    $touchHtml = Join-Path $usbPath "tools/touchtest.html"
+    if (Test-Path $touchHtml) {
+        Start-Process "msedge.exe" -ArgumentList "--app=`"$touchHtml`"" -ErrorAction SilentlyContinue
+    } else {
+        Write-Warning "touchtest.html not found at $touchHtml"
+    }
+    $touchscreenPass = Prompt-UserCheck -testName "Touchscreen (Touch response)"
+} else {
+    $touchscreenPass = "NOT_TESTED"
+}
+
 
 # --- MANUAL PORT & HARDWARE CHECKS ---
 Write-Host "`n--------------------------------------------------------- " -ForegroundColor Yellow
@@ -318,7 +332,6 @@ Write-Host "Manual Hardware & Port Verification Prompts:" -ForegroundColor Yello
 Write-Host "--------------------------------------------------------- " -ForegroundColor Yellow
 
 $trackpadPass    = Prompt-UserCheck -testName "Trackpad (Clicking and gesture movement)"
-$touchscreenPass = if ($hasTouchscreen) { Prompt-UserCheck -testName "Touchscreen (Touch response)" } else { "NOT_TESTED" }
 $chargingPass    = Prompt-UserCheck -testName "Charging Port"
 $usbAPass        = Prompt-UserCheck -testName "USB-A Ports"
 $usbCPass        = Prompt-UserCheck -testName "USB-C Ports"

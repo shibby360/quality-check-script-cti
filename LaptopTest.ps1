@@ -27,8 +27,6 @@ public class NativeDPI {
     public static extern bool SetProcessDPIAware();
 }
 "@
-Add-Type -TypeDefinition $dpiCode -ErrorAction SilentlyContinue
-try { [NativeDPI]::SetProcessDPIAware() | Out-Null } catch {}
 
 Clear-Host
 Write-Host "==========================================================================" -ForegroundColor Cyan
@@ -228,51 +226,8 @@ Remove-Item -Path $batXmlPath -ErrorAction SilentlyContinue
 
 # --- DISPLAY TEST ---
 Write-Host "`n[3/4] Screen & Display Test" -ForegroundColor Yellow
-Read-Host "Press ENTER to launch full-screen color sweep (CLICK or SPACE/ENTER to progress through colors)..."
-
-Add-Type -AssemblyName System.Drawing
-$testColors = @(
-    [System.Drawing.Color]::Red,
-    [System.Drawing.Color]::Green,
-    [System.Drawing.Color]::Blue,
-    [System.Drawing.Color]::White,
-    [System.Drawing.Color]::Black
-)
-
-$script:colorIdx = 0
-$dispForm = New-Object System.Windows.Forms.Form
-$dispForm.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::None
-$dispForm.WindowState = [System.Windows.Forms.FormWindowState]::Maximized
-$dispForm.TopMost = $true
-$dispForm.BackColor = $testColors[0]
-
-$dispForm.Add_KeyDown({
-    param($s, $e)
-    if ($e.KeyCode -eq 'Escape') {
-        $dispForm.Close()
-    } elseif ($e.KeyCode -eq 'Return' -or $e.KeyCode -eq 'Space') {
-        $script:colorIdx++
-        if ($script:colorIdx -ge $testColors.Count) {
-            $dispForm.Close()
-        } else {
-            $dispForm.BackColor = $testColors[$script:colorIdx]
-        }
-    }
-})
-$dispForm.Add_Click({
-    $script:colorIdx++
-    if ($script:colorIdx -ge $testColors.Count) {
-        $dispForm.Close()
-    } else {
-        $dispForm.BackColor = $testColors[$script:colorIdx]
-    }
-})
-
-[void]$dispForm.ShowDialog()
-$dispForm.Dispose()
-
 while ($true) {
-    $screenCondition = (Read-Host "Did screen look OK? -> [G]ood / [C]racked / [P]ixels").Trim().ToLower()
+    $screenCondition = (Read-Host "Does screen look OK? -> [G]ood / [C]racked / [P]ixels").Trim().ToLower()
     if ($screenCondition -in 'g', 'c', 'p') { break }
     Write-Host "Invalid input. Type G for good, C for cracked, or P for Pixels." -ForegroundColor Red
 }

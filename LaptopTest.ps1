@@ -271,7 +271,11 @@ $dispForm.Add_Click({
 [void]$dispForm.ShowDialog()
 $dispForm.Dispose()
 
-$deadPixelsPass = Prompt-UserCheck -testName "Screen Visual Check (No dead pixels, lines, spots, or cracks)"
+while ($true) {
+    $screenCondition = (Read-Host "Did screen look OK? -> [G]ood / [C]racked / [P]ixels").Trim().ToLower()
+    if ($screenCondition -in 'g', 'c', 'p') { break }
+    Write-Host "Invalid input. Type G for good, C for cracked, or P for Pixels." -ForegroundColor Red
+}
 
 # --- SPEAKERS TEST ---
 Write-Host "`nSpeaker Test..." -ForegroundColor Yellow
@@ -376,7 +380,11 @@ try {
     # =========================================================
     # 1. LEFT COLUMN: SECTION 2 (SCREEN & GRAPHICS)
     # =========================================================
-    Write-RowResult -status $deadPixelsPass    -section scgr -row 1
+    if( $screenCondition -eq 'g') {
+        $recap["scgr_row1_p"] = "Yes"
+    } else {
+        $recap["scgr_row1_f"] = "Yes"
+    }
     Write-RowResult -status $resRecordedStatus -section scgr -row 2
     Write-RowResult -status $resStandardStatus -section scgr -row 3
     Write-RowResult -status $gpuCardStatus     -section scgr -row 4
@@ -430,9 +438,11 @@ try {
     $recap["bios_unlock"] = "Yes"
 
     # Screen Condition Checkbox
-    if ($deadPixelsPass -eq "PASS") {
+    if ($screenCondition -eq 'g') {
         $recap["screen_good"] = "Yes"
-    } else {
+    } elseif ($screenCondition -eq 'c') {
+        $recap["screen_cracked"] = "Yes"
+    } elseif ($screenCondition -eq 'p') {
         $recap["screen_pixels"] = "Yes"
     }
 

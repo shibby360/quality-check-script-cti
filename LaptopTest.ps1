@@ -162,33 +162,31 @@ if ( $fingerscanner -ne $null ) {
 # ---------------------------------------------------------
 Write-Host "`n[2/4] Auto-Evaluating Battery Health..." -ForegroundColor Yellow
 
-$batXmlPath  = Join-Path $env:TEMP "battery-report.xml"
-$batHtmlPath = Join-Path $env:TEMP "battery-report.html"
-
+$batXmlPath  = Join-Path $usbPath "battery-report.xml"
+$batHtmlPath = Join-Path $usbPath "battery-report.html"
 powercfg /batteryreport /xml /output "$batXmlPath" | Out-Null
 
 $batGood = $false; $batFair = $false; $batPoor = $false
 $bat_pct = "n/a"
-
 $battery = $null
 if (Test-Path $batXmlPath) {
     try {
         [xml]$r = Get-Content $batXmlPath -Raw
-        $battery = $r.BatteryReport.Batteries.Battery | Select-Object -First 1
+        $battery = $r.BatteryReport.Batteries.Battery
     } catch {}
 }
 
-$designCap = 0
-$fullCap   = 0
 if ($battery) {
-    [void][double]::TryParse([string]$battery.DesignCapacity, [ref]$designCap)
-    [void][double]::TryParse([string]$battery.FullChargeCapacity, [ref]$fullCap)
+    $designCap = [double[]]$battery.DesignCapacity
+    $fullCap = [double[]]$battery.FullChargeCapacity
 }
 
-if ($designCap -gt 0 -and $fullCap -ge 0) {
-    $bat_pct = [math]::Round(($fullCap / $designCap) * 100, 1)
-    if ($bat_pct -ge 80) { $batGood = $true }
-    elseif ($bat_pct -ge 50) { $batFair = $true }
+#if ( ([bool]($designCap -gt 0)) -and ([bool]($fullCap -gt 0)) ) {
+if ( $false ) {
+    $bat_pcts = @($i = 0; $fullCap | ForEach-Object { [math]::Round(($_ / $designCap[$i++]) * 100, 1) })
+    $avg_bat_pct = ($bat_pcts | Measure-Object -Average).Average
+    if ($avg_bat_pct -ge 80) { $batGood = $true }
+    elseif ($avg_bat_pct -ge 50) { $batFair = $true }
     else { $batPoor = $true }
 } else {
     # Manual evaluation fallback
@@ -197,27 +195,25 @@ if ($designCap -gt 0 -and $fullCap -ge 0) {
     if (Test-Path $batHtmlPath) {
         Start-Process "msedge.exe" -ArgumentList "--app=`"$batHtmlPath`"" -ErrorAction SilentlyContinue
     }
-
-    $fullChargeInput = (Read-Host "What does the field Full Charge Capacity say (0 if missing)?").Trim()
-    $designInput     = (Read-Host "What does the field Design Capacity say (0 if missing)?").Trim()
-
-    $manualFull = 0.0
-    $manualDesign = 0.0
-    [void][double]::TryParse($fullChargeInput, [ref]$manualFull)
-    [void][double]::TryParse($designInput, [ref]$manualDesign)
-
-    if ($manualDesign -gt 0 -and $manualFull -ge 0) {
-        $bat_pct = [math]::Round(($manualFull / $manualDesign) * 100, 1)
-        if ($bat_pct -ge 80) { $batGood = $true }
-        elseif ($bat_pct -ge 50) { $batFair = $true }
-        else { $batPoor = $true }
-    } else {
-        $bat_pct = "n/a"
+    $batteryCount = [double]((Read-Host "How many batteries").Trim())
+    $bat_pcts = @()
+    for($i = 1; $i -le $batteryCount; $i++) {
+        $fullCharge = [double]((Read-Host "full charge cap of Battery $i (0 if missing)?").Trim())
+        $designCapacity = [double]((Read-Host "design charge cap of Battery $i (0 if missing)?").Trim())
+        if ($fullCharge -gt 0 -and $designCapacity -gt 0) {
+            $bat_pcts += [math]::Round(($fullCharge / $designCapacity) * 100, 1)
+        }
     }
-
+    if ($bat_pcts.Count -ge 1) {
+        $avg_bat_pct = ($bat_pcts | Measure-Object -Average).Average
+    	if ($avg_bat_pct -ge 80) { $batGood = $true }
+    	elseif ($avg_bat_pct -ge 50) { $batFair = $true }
+    	else { $batPoor = $true }
+    } else {
+        $avg_bat_pct = "n/a"
+    }
     Remove-Item -Path $batHtmlPath -ErrorAction SilentlyContinue
 }
-
 Remove-Item -Path $batXmlPath -ErrorAction SilentlyContinue
 
 # ---------------------------------------------------------
@@ -416,7 +412,7 @@ try {
     } elseif ($batPoor) {
         $recap["batt_poor"] = "Yes"
     }
-    $recap["batt_health_text"] = [string]$bat_pct
+    $recap["batt_health_text"] = ($bat_pcts -join ', ')
 
     # Screen Resolution Checkboxes
     if ($actualResStr -eq "1920 x 1080") {

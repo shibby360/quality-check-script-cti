@@ -273,7 +273,7 @@ if (Test-Path $kbdHtml) {
 $keyboardPass = Prompt-UserCheck -testName "Keyboard Test (Did all keys respond?)"
 # --- touchscreen test ---
 if($hasTouchScreen) {
-    Write-Host "`nOpening Keyboard Test in Browser..." -ForegroundColor Yellow
+    Write-Host "`nOpening Touchscreen Test in Browser..." -ForegroundColor Yellow
     $touchHtml = Join-Path $usbPath "tools/touchtest.html"
     if (Test-Path $touchHtml) {
         Start-Process "msedge.exe" -ArgumentList "--app=`"$touchHtml`"" -ErrorAction SilentlyContinue

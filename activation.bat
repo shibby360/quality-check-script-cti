@@ -9,6 +9,7 @@ for /f "delims=" %%R in ('powershell -NoProfile -ExecutionPolicy Bypass -Command
 if "%RESULT%"=="alarm" (
    curl.exe -o updater.bat "https://raw.githubusercontent.com/shibby360/quality-check-script-cti/refs/heads/main/updater.bat"
    echo The updater was updated and needs to be re-run. Run updater.bat first then come back here to activation.bat.
+   pause
    exit /b
 )
 

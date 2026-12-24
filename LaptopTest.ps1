@@ -18,6 +18,12 @@ if (-not $usbPath) { $usbPath = (Get-Location).Path }
 $templatePdf = Join-Path $usbPath "tools/QC_Template.pdf"
 $pdftkExe = Join-Path $usbPath "tools/pdftk.exe"
 
+# initial system assessment
+Write-Host "creating initial filelist"
+Get-ChildItem -Path "C:\Windows\System32", "C:\Users\Upadhs1\Documents\tex" -Recurse -ErrorAction SilentlyContinue |
+  Select-Object -ExpandProperty FullName |
+  Out-File -FilePath (Join-Path $usbPath "initial_file_scan.txt") -Encoding utf8
+
 # Process DPI Awareness for native resolution detection
 $dpiCode = @"
 using System;
@@ -181,8 +187,7 @@ if ($battery) {
     $fullCap = [double[]]$battery.FullChargeCapacity
 }
 
-#if ( ([bool]($designCap -gt 0)) -and ([bool]($fullCap -gt 0)) ) {
-if ( $false ) {
+if ( ([bool]($designCap -gt 0)) -and ([bool]($fullCap -gt 0)) ) {
     $bat_pcts = @($i = 0; $fullCap | ForEach-Object { [math]::Round(($_ / $designCap[$i++]) * 100, 1) })
     $avg_bat_pct = ($bat_pcts | Measure-Object -Average).Average
     if ($avg_bat_pct -ge 80) { $batGood = $true }

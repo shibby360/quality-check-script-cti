@@ -15,4 +15,5 @@ echo Running with administrator privileges.
 powershell.exe -executionpolicy bypass -file ./LaptopTest.ps1
 
 echo Review the PDF and make any necessary changes, then send it to printer.
+echo Run cleanup.bat right before putting the computer away, don't make any changes after running it.
 pause

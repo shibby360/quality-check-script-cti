@@ -11,8 +11,8 @@ $files = @(
     "tools/mic-test-offline.html",
     "tools/pdftk.exe",
     "tools/QC_Template.pdf",
-    "tools/xxhsum.exe"
-    "activation.bat"
+    "activation.bat",
+    "cleanup.bat",
     "LaptopTest.ps1"
 )
 $allBytes = New-Object System.Collections.Generic.List[object]

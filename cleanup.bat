@@ -7,7 +7,7 @@ exit /b
 
 :PS1
 $scriptRoot = (Get-Location).Path
-Get-ChildItem -Path "C:\Windows\System32", "C:\Users\Upadhs1\Documents\tex" -Recurse -ErrorAction SilentlyContinue |
+Get-ChildItem -Path "C:\Windows\System32", "C:\Users" -Recurse -ErrorAction SilentlyContinue |
   Select-Object -ExpandProperty FullName |
   Out-File -FilePath (Join-Path $scriptRoot "final_file_scan.txt") -Encoding utf8
 Compare-Object (Get-Content (Join-Path $scriptRoot "initial_file_scan.txt")) (Get-Content ((Join-Path $scriptRoot "final_file_scan.txt"))) | Where-Object SideIndicator -eq '=>' | ForEach-Object {

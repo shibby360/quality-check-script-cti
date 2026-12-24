@@ -20,7 +20,7 @@ $pdftkExe = Join-Path $usbPath "tools/pdftk.exe"
 
 # initial system assessment
 Write-Host "creating initial filelist"
-Get-ChildItem -Path "C:\Windows\System32", "C:\Users\Upadhs1\Documents\tex" -Recurse -ErrorAction SilentlyContinue |
+Get-ChildItem -Path "C:\Windows\System32", "C:\Users\" -Recurse -ErrorAction SilentlyContinue |
   Select-Object -ExpandProperty FullName |
   Out-File -FilePath (Join-Path $usbPath "initial_file_scan.txt") -Encoding utf8
 

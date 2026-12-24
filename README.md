@@ -7,4 +7,5 @@ it will run as standard user, then ask for administrator privilege elevation - m
 
 
 
-created for CTI e-waste laptops
+created for CTI e-waste laptops  
+check `how-it-works.md` to see how files work

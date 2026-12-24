@@ -8,4 +8,4 @@ it will run as standard user, then ask for administrator privilege elevation - m
 
 
 created for CTI e-waste laptops  
-check `how-it-works.md` to see how files work
+check [`how-it-works.md`](https://github.com/shibby360/quality-check-script-cti/blob/main/how-it-works.md) to see how files work

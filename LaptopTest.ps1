@@ -190,7 +190,7 @@ if ($battery) {
 if ( ([bool]($designCap -gt 0)) -and ([bool]($fullCap -gt 0)) ) {
     $bat_pcts = @($i = 0; $fullCap | ForEach-Object { [math]::Round(($_ / $designCap[$i++]) * 100, 1) })
     $avg_bat_pct = ($bat_pcts | Measure-Object -Average).Average
-    if ($avg_bat_pct -ge 80) { $batGood = $true }
+    if ($avg_bat_pct -ge 70) { $batGood = $true }
     elseif ($avg_bat_pct -ge 50) { $batFair = $true }
     else { $batPoor = $true }
 } else {
@@ -211,7 +211,7 @@ if ( ([bool]($designCap -gt 0)) -and ([bool]($fullCap -gt 0)) ) {
     }
     if ($bat_pcts.Count -ge 1) {
         $avg_bat_pct = ($bat_pcts | Measure-Object -Average).Average
-    	if ($avg_bat_pct -ge 80) { $batGood = $true }
+    	if ($avg_bat_pct -ge 70) { $batGood = $true }
     	elseif ($avg_bat_pct -ge 50) { $batFair = $true }
     	else { $batPoor = $true }
     } else {
